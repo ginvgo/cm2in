@@ -1,0 +1,635 @@
+<!DOCTYPE html>
+<html lang="zh-CN">
+<head>
+    <meta charset="UTF-8">
+    <meta name="viewport" content="width=device-width, initial-scale=1.0, maximum-scale=1.0, user-scalable=yes, viewport-fit=cover">
+    <title>单位转换器 | 厘米↔英寸 千克↔磅</title>
+    <!-- Font Awesome 6 (专业图标库，无表情) -->
+    <link rel="stylesheet" href="https://cdnjs.cloudflare.com/ajax/libs/font-awesome/6.0.0-beta3/css/all.min.css">
+    <style>
+        * {
+            margin: 0;
+            padding: 0;
+            box-sizing: border-box;
+            -webkit-tap-highlight-color: transparent;
+        }
+
+        body {
+            background: #eef2f7;
+            font-family: system-ui, 'Segoe UI', 'Roboto', 'Helvetica Neue', sans-serif;
+            padding: 0.75rem;
+            min-height: 100vh;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+        }
+
+        /* 主卡片 - 更紧凑边缘 */
+        .converter-card {
+            max-width: 600px;
+            width: 100%;
+            margin: 0 auto;
+            background: #ffffff;
+            border-radius: 1.5rem;
+            box-shadow: 0 12px 28px -8px rgba(0, 0, 0, 0.12);
+            overflow: hidden;
+        }
+
+        /* 头部紧凑 */
+        .card-header {
+            background: #1e2f3e;
+            padding: 1rem 1.2rem;
+            color: white;
+            text-align: center;
+        }
+
+        .card-header h1 {
+            font-size: 1.4rem;
+            font-weight: 600;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 8px;
+        }
+
+        .card-header h1 i {
+            font-size: 1.3rem;
+            color: #9fc7df;
+        }
+
+        .badge-group {
+            display: flex;
+            gap: 6px;
+            justify-content: center;
+            margin-top: 6px;
+            flex-wrap: wrap;
+        }
+
+        .badge {
+            background: #2f455b;
+            padding: 0.15rem 0.7rem;
+            border-radius: 30px;
+            font-size: 0.7rem;
+            font-weight: 500;
+        }
+
+        .card-header p {
+            font-size: 0.7rem;
+            opacity: 0.8;
+            margin-top: 6px;
+        }
+
+        /* 内容区 - 内边距缩小 */
+        .card-body {
+            padding: 1rem 1rem 0.8rem 1rem;
+        }
+
+        /* 输入组 - 移动端优先横向紧凑布局 */
+        .input-group {
+            display: flex;
+            flex-wrap: wrap;
+            align-items: center;
+            justify-content: space-between;
+            background: #f9fbfd;
+            margin-bottom: 0.7rem;
+            padding: 0.5rem 0.75rem;
+            border-radius: 1rem;
+            border: 1px solid #e2edf2;
+            transition: all 0.2s;
+            gap: 6px;
+        }
+
+        .input-group:focus-within {
+            border-color: #2c7da0;
+            background: #ffffff;
+            box-shadow: 0 0 0 2px rgba(44, 125, 160, 0.1);
+        }
+
+        .input-label {
+            font-weight: 600;
+            color: #1a3a4b;
+            font-size: 0.85rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+            min-width: 70px;
+        }
+
+        .input-label i {
+            width: 1.2rem;
+            font-size: 0.9rem;
+            color: #2c7da0;
+        }
+
+        .input-label small {
+            font-weight: normal;
+            font-size: 0.7rem;
+            color: #5c7f99;
+        }
+
+        .input-field {
+            flex: 2;
+            min-width: 100px;
+        }
+
+        .input-field input {
+            width: 100%;
+            padding: 0.55rem 0.7rem;
+            border-radius: 1rem;
+            border: 1px solid #cfdfe8;
+            background: white;
+            font-size: 0.9rem;
+            font-weight: 500;
+            color: #0b2b3b;
+            outline: none;
+            font-size: 16px; /* 防止移动端缩放 */
+        }
+
+        .input-field input:focus {
+            border-color: #2c7da0;
+            box-shadow: 0 0 0 1px rgba(44, 125, 160, 0.2);
+        }
+
+        .result-badge {
+            background: #eef3f8;
+            padding: 0.3rem 0.6rem;
+            border-radius: 1.8rem;
+            font-size: 0.75rem;
+            font-weight: 500;
+            color: #155a7c;
+            display: inline-flex;
+            align-items: center;
+            gap: 4px;
+            white-space: nowrap;
+        }
+
+        .result-badge i {
+            font-size: 0.7rem;
+            color: #3e7b9b;
+        }
+
+        .result-badge span {
+            font-weight: 700;
+            background: #e0edf5;
+            padding: 0.1rem 0.4rem;
+            border-radius: 1rem;
+            font-family: monospace;
+            font-size: 0.8rem;
+            margin-left: 2px;
+        }
+
+        .invalid-value {
+            background: #ffe6e2;
+            color: #bd3b2c;
+        }
+
+        /* 按钮区域 - 紧凑双按钮同行 */
+        .action-buttons {
+            display: flex;
+            gap: 0.8rem;
+            margin: 0.8rem 0 0.6rem;
+        }
+
+        .btn {
+            border: none;
+            background: #eef2f6;
+            padding: 0.6rem 0.5rem;
+            border-radius: 2rem;
+            font-weight: 600;
+            font-size: 0.8rem;
+            cursor: pointer;
+            transition: 0.2s;
+            color: #1e3a4d;
+            flex: 1;
+            display: inline-flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+            box-shadow: 0 1px 2px rgba(0, 0, 0, 0.05);
+        }
+
+        .btn-primary {
+            background: #2c7da0;
+            color: white;
+        }
+
+        .btn-primary:active {
+            background: #1f6683;
+            transform: scale(0.97);
+        }
+
+        .btn-secondary {
+            background: #e4ecf2;
+            color: #1f4e68;
+        }
+
+        .btn-secondary:active {
+            background: #d2dfe8;
+            transform: scale(0.97);
+        }
+
+        /* 附加信息 - 精简体积显示，占用极少高度 */
+        .extra-info {
+            margin-top: 0.8rem;
+            padding-top: 0.5rem;
+            border-top: 1px solid #e2edf2;
+            text-align: center;
+        }
+
+        .volume-box {
+            background: #f1f6fa;
+            border-radius: 1rem;
+            padding: 0.4rem 0.5rem;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            flex-wrap: wrap;
+            gap: 6px;
+            font-size: 0.75rem;
+        }
+
+        .volume-label {
+            font-weight: 600;
+            color: #1a445b;
+            font-size: 0.75rem;
+            display: flex;
+            align-items: center;
+            gap: 5px;
+        }
+
+        .volume-label i {
+            font-size: 0.75rem;
+        }
+
+        .volume-value {
+            background: #ffffffdb;
+            padding: 0.2rem 0.7rem;
+            border-radius: 1.2rem;
+            font-weight: 700;
+            font-family: monospace;
+            font-size: 0.8rem;
+            color: #155a7c;
+        }
+
+        .ref-text {
+            font-size: 0.65rem;
+            color: #6f95af;
+            margin-top: 6px;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 4px;
+            flex-wrap: wrap;
+        }
+
+        /* 移动端专项优化：确保一屏显示完整输入+按钮 */
+        @media (max-width: 550px) {
+            body {
+                padding: 0.5rem;
+            }
+            .card-body {
+                padding: 0.75rem 0.9rem 0.5rem 0.9rem;
+            }
+            /* 每个输入组强制单行紧凑（宽度足够时尽量同排） */
+            .input-group {
+                flex-direction: row;
+                flex-wrap: nowrap;
+                padding: 0.4rem 0.6rem;
+                margin-bottom: 0.6rem;
+                gap: 5px;
+            }
+            .input-label {
+                min-width: 65px;
+                font-size: 0.8rem;
+            }
+            .input-field {
+                flex: 2;
+                min-width: 85px;
+            }
+            .input-field input {
+                padding: 0.45rem 0.6rem;
+                font-size: 0.85rem;
+            }
+            .result-badge {
+                padding: 0.2rem 0.5rem;
+                font-size: 0.7rem;
+                white-space: nowrap;
+            }
+            .result-badge span {
+                font-size: 0.75rem;
+                padding: 0.05rem 0.35rem;
+            }
+            .action-buttons {
+                margin: 0.6rem 0 0.3rem;
+                gap: 0.7rem;
+            }
+            .btn {
+                padding: 0.5rem 0.3rem;
+                font-size: 0.75rem;
+            }
+            .extra-info {
+                margin-top: 0.6rem;
+                padding-top: 0.4rem;
+            }
+            .volume-box {
+                padding: 0.3rem 0.4rem;
+            }
+            .volume-label, .volume-value {
+                font-size: 0.7rem;
+            }
+            /* 极端小屏宽度低于360时，让标签略缩小，防止换行 */
+            @media (max-width: 375px) {
+                .input-label {
+                    min-width: 58px;
+                    font-size: 0.75rem;
+                }
+                .result-badge {
+                    font-size: 0.65rem;
+                    padding: 0.2rem 0.4rem;
+                }
+                .result-badge span {
+                    font-size: 0.7rem;
+                }
+                .input-field {
+                    min-width: 75px;
+                }
+            }
+        }
+
+        /* 保证在大屏上依然美观 */
+        @media (min-width: 551px) {
+            .input-group {
+                flex-wrap: nowrap;
+            }
+            .result-badge {
+                white-space: nowrap;
+            }
+        }
+
+        footer {
+            text-align: center;
+            font-size: 0.65rem;
+            color: #8aaec0;
+            padding: 0.6rem 1rem 0.9rem;
+            background: #fefefe;
+            border-top: 1px solid #e9f0f5;
+            display: flex;
+            align-items: center;
+            justify-content: center;
+            gap: 6px;
+        }
+        footer i {
+            font-size: 0.65rem;
+        }
+    </style>
+</head>
+<body>
+
+<div class="converter-card">
+    <div class="card-header">
+        <h1>
+            <i class="fas fa-arrows-alt"></i> 
+            单位转换器
+        </h1>
+        <div class="badge-group">
+            <span class="badge">cm → inch</span>
+            <span class="badge">kg → lb</span>
+        </div>
+        <p>长宽高(cm) → 英寸 | 重量(kg) → 磅</p>
+    </div>
+
+    <div class="card-body">
+        <!-- 长度 -->
+        <div class="input-group">
+            <div class="input-label">
+                <i class="fas fa-ruler-combined"></i> 长度
+                <small>cm</small>
+            </div>
+            <div class="input-field">
+                <input type="number" id="lengthCm" step="any" placeholder="例: 30.5" value="">
+            </div>
+            <div class="result-badge">
+                <i class="fas fa-arrow-right"></i> <span id="lengthInchVal">—</span> in
+            </div>
+        </div>
+
+        <!-- 宽度 -->
+        <div class="input-group">
+            <div class="input-label">
+                <i class="fas fa-ruler-horizontal"></i> 宽度
+                <small>cm</small>
+            </div>
+            <div class="input-field">
+                <input type="number" id="widthCm" step="any" placeholder="例: 20.0" value="">
+            </div>
+            <div class="result-badge">
+                <i class="fas fa-arrow-right"></i> <span id="widthInchVal">—</span> in
+            </div>
+        </div>
+
+        <!-- 高度 -->
+        <div class="input-group">
+            <div class="input-label">
+                <i class="fas fa-ruler-vertical"></i> 高度
+                <small>cm</small>
+            </div>
+            <div class="input-field">
+                <input type="number" id="heightCm" step="any" placeholder="例: 15.2" value="">
+            </div>
+            <div class="result-badge">
+                <i class="fas fa-arrow-right"></i> <span id="heightInchVal">—</span> in
+            </div>
+        </div>
+
+        <!-- 重量 -->
+        <div class="input-group">
+            <div class="input-label">
+                <i class="fas fa-weight-hanging"></i> 重量
+                <small>kg</small>
+            </div>
+            <div class="input-field">
+                <input type="number" id="weightKg" step="any" placeholder="例: 5.8" value="">
+            </div>
+            <div class="result-badge">
+                <i class="fas fa-arrow-right"></i> <span id="weightLbVal">—</span> lb
+            </div>
+        </div>
+
+        <!-- 操作按钮 -->
+        <div class="action-buttons">
+            <button class="btn btn-primary" id="fillExampleBtn">
+                <i class="fas fa-chart-simple"></i> 示例
+            </button>
+            <button class="btn btn-secondary" id="clearAllBtn">
+                <i class="fas fa-trash-alt"></i> 清空
+            </button>
+        </div>
+
+        <!-- 体积信息精简 -->
+        <div class="extra-info">
+            <div class="volume-box">
+                <span class="volume-label">
+                    <i class="fas fa-cube"></i> 总体积 (cu in)
+                </span>
+                <span class="volume-value" id="cubicInchVolume">—</span>
+            </div>
+            <div class="ref-text">
+                <i class="fas fa-calculator"></i> 1 cm = 0.3937 in &nbsp;|&nbsp; 1 kg = 2.20462 lb
+            </div>
+        </div>
+    </div>
+    <footer>
+        <i class="fas fa-sync-alt"></i> 实时转换 · 精准计算
+    </footer>
+</div>
+
+<script>
+    (function() {
+        // 精准换算系数
+        const CM_TO_INCH = 0.393700787;
+        const KG_TO_LB = 2.20462262185;
+
+        // DOM 元素
+        const lengthInput = document.getElementById('lengthCm');
+        const widthInput = document.getElementById('widthCm');
+        const heightInput = document.getElementById('heightCm');
+        const weightInput = document.getElementById('weightKg');
+
+        const lengthSpan = document.getElementById('lengthInchVal');
+        const widthSpan = document.getElementById('widthInchVal');
+        const heightSpan = document.getElementById('heightInchVal');
+        const weightSpan = document.getElementById('weightLbVal');
+        const volumeSpan = document.getElementById('cubicInchVolume');
+
+        // 校验：数值为正数或零 (不允许负数)
+        function isValidNumber(value) {
+            if (value === undefined || value === null || value === '') return false;
+            const num = parseFloat(value);
+            if (isNaN(num)) return false;
+            if (num < 0) return false;
+            return true;
+        }
+
+        function formatTwoDecimals(value) {
+            return value.toFixed(2);
+        }
+
+        // 更新所有转换结果及体积
+        function updateAllConversions() {
+            const rawLength = lengthInput.value;
+            const rawWidth = widthInput.value;
+            const rawHeight = heightInput.value;
+            const rawWeight = weightInput.value;
+
+            const lengthCm = parseFloat(rawLength);
+            const widthCm = parseFloat(rawWidth);
+            const heightCm = parseFloat(rawHeight);
+            const weightKg = parseFloat(rawWeight);
+
+            const isLengthValid = isValidNumber(rawLength) && !isNaN(lengthCm);
+            const isWidthValid = isValidNumber(rawWidth) && !isNaN(widthCm);
+            const isHeightValid = isValidNumber(rawHeight) && !isNaN(heightCm);
+            const isWeightValid = isValidNumber(rawWeight) && !isNaN(weightKg);
+
+            // 长度 -> 英寸
+            if (isLengthValid) {
+                const lengthInch = lengthCm * CM_TO_INCH;
+                lengthSpan.textContent = formatTwoDecimals(lengthInch);
+                lengthSpan.classList.remove('invalid-value');
+            } else {
+                lengthSpan.textContent = '—';
+                lengthSpan.classList.add('invalid-value');
+            }
+
+            // 宽度 -> 英寸
+            if (isWidthValid) {
+                const widthInch = widthCm * CM_TO_INCH;
+                widthSpan.textContent = formatTwoDecimals(widthInch);
+                widthSpan.classList.remove('invalid-value');
+            } else {
+                widthSpan.textContent = '—';
+                widthSpan.classList.add('invalid-value');
+            }
+
+            // 高度 -> 英寸
+            if (isHeightValid) {
+                const heightInch = heightCm * CM_TO_INCH;
+                heightSpan.textContent = formatTwoDecimals(heightInch);
+                heightSpan.classList.remove('invalid-value');
+            } else {
+                heightSpan.textContent = '—';
+                heightSpan.classList.add('invalid-value');
+            }
+
+            // 重量 -> 磅
+            if (isWeightValid) {
+                const weightLb = weightKg * KG_TO_LB;
+                weightSpan.textContent = formatTwoDecimals(weightLb);
+                weightSpan.classList.remove('invalid-value');
+            } else {
+                weightSpan.textContent = '—';
+                weightSpan.classList.add('invalid-value');
+            }
+
+            // 总体积 (立方英寸) 需要长宽高英寸均有效
+            let lengthInchValid = isLengthValid ? lengthCm * CM_TO_INCH : null;
+            let widthInchValid = isWidthValid ? widthCm * CM_TO_INCH : null;
+            let heightInchValid = isHeightValid ? heightCm * CM_TO_INCH : null;
+
+            if (lengthInchValid !== null && widthInchValid !== null && heightInchValid !== null) {
+                let volumeCubicInch = lengthInchValid * widthInchValid * heightInchValid;
+                if (!isNaN(volumeCubicInch) && isFinite(volumeCubicInch)) {
+                    volumeSpan.textContent = volumeCubicInch.toFixed(2);
+                    volumeSpan.classList.remove('invalid-value');
+                } else {
+                    volumeSpan.textContent = '无效';
+                    volumeSpan.classList.add('invalid-value');
+                }
+            } else {
+                volumeSpan.textContent = '— (需完整长宽高)';
+                volumeSpan.classList.add('invalid-value');
+            }
+        }
+
+        // 清空所有输入
+        function clearAllInputs() {
+            lengthInput.value = '';
+            widthInput.value = '';
+            heightInput.value = '';
+            weightInput.value = '';
+            updateAllConversions();
+        }
+
+        // 填充典型示例 (保证一屏展示清晰)
+        function fillExampleData() {
+            lengthInput.value = '42.5';
+            widthInput.value = '28.0';
+            heightInput.value = '19.8';
+            weightInput.value = '6.35';
+            updateAllConversions();
+        }
+
+        // 事件绑定
+        function bindEvents() {
+            const inputs = [lengthInput, widthInput, heightInput, weightInput];
+            inputs.forEach(input => {
+                input.addEventListener('input', updateAllConversions);
+                input.addEventListener('change', updateAllConversions);
+            });
+
+            const clearBtn = document.getElementById('clearAllBtn');
+            const exampleBtn = document.getElementById('fillExampleBtn');
+            if (clearBtn) clearBtn.addEventListener('click', clearAllInputs);
+            if (exampleBtn) exampleBtn.addEventListener('click', fillExampleData);
+        }
+
+        function init() {
+            bindEvents();
+            updateAllConversions();
+        }
+
+        init();
+    })();
+</script>
+</body>
+</html>
